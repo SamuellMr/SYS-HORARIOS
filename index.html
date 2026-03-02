@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Horario General</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Outfit:wght@300;400;600;900&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f5f0e8;
+    --paper: #fffdf7;
+    --ink: #1a1208;
+    --mod1: #e63946;
+    --logistics: #2a9d8f;
+    --mod2: #e76f51;
+    --night: #264653;
+    --accent: #f4a261;
+    --line: #1a1208;
+    --muted: #8a7a6a;
+    --stamp: #c1440e;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Outfit', sans-serif;
+    min-height: 100vh;
+    background-image:
+      repeating-linear-gradient(0deg, transparent, transparent 27px, rgba(26,18,8,0.06) 28px),
+      repeating-linear-gradient(90deg, transparent, transparent 27px, rgba(26,18,8,0.03) 28px);
+  }
+
+  /* TOP BAR */
+  .topbar {
+    background: var(--ink);
+    color: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2rem;
+    height: 56px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 3px solid var(--accent);
+  }
+
+  .topbar-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.85rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .topbar-actions { display: flex; gap: 0.6rem; align-items: center; }
+
+  .tbtn {
+    background: transparent;
+    border: 1px solid rgba(245,240,232,0.3);
+    color: var(--bg);
+    padding: 0.35rem 0.9rem;
+    border-radius: 4px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: all 0.15s;
+  }
+  .tbtn:hover { background: var(--accent); border-color: var(--accent); color: var(--ink); }
+  .tbtn.hi { background: var(--accent); border-color: var(--accent); color: var(--ink); font-weight: bold; }
+
+  /* HERO */
+  .hero {
+    padding: 3rem 2rem 1.5rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .hero-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+  }
+
+  .hero h1 {
+    font-family: 'Outfit', sans-serif;
+    font-weight: 900;
+    font-size: clamp(3rem, 8vw, 7rem);
+    line-height: 0.9;
+    text-transform: uppercase;
+    letter-spacing: -3px;
+    color: var(--ink);
+    margin-bottom: 1rem;
+  }
+
+  .hero h1 span {
+    color: var(--stamp);
+    display: inline-block;
+    position: relative;
+  }
+
+  .hero-sub {
+    font-size: 0.85rem;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    border-top: 2px solid var(--ink);
+    padding-top: 0.7rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .edit-pill {
+    background: var(--ink);
+    color: var(--bg);
+    padding: 0.2rem 0.7rem;
+    border-radius: 20px;
+    font-size: 0.65rem;
+    letter-spacing: 1px;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+
+  /* MAIN GRID */
+  .main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 1rem 2rem 4rem;
+    display: grid;
+    gap: 2rem;
+  }
+
+  /* SECTION */
+  .section {
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    border-radius: 2px;
+    overflow: hidden;
+    box-shadow: 6px 6px 0 var(--ink);
+    animation: slideIn 0.4s ease both;
+  }
+
+  @keyframes slideIn {
+    from { opacity:0; transform: translate(-8px, 8px); }
+    to { opacity:1; transform: none; }
+  }
+
+  .section-head {
+    display: flex;
+    align-items: stretch;
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .section-color-bar {
+    width: 8px;
+    flex-shrink: 0;
+  }
+
+  .section-head-inner {
+    flex: 1;
+    padding: 1rem 1.2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .section-name {
+    font-family: 'Outfit', sans-serif;
+    font-weight: 900;
+    font-size: 1.15rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .section-badge {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 0.2rem 0.8rem;
+    border: 1.5px solid currentColor;
+    border-radius: 2px;
+  }
+
+  .section-actions {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    padding: 0 1rem;
+    border-left: 1px solid var(--bg);
+    background: rgba(0,0,0,0.04);
+  }
+
+  /* WORKER GRID */
+  .workers {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 0;
+  }
+
+  .worker-card {
+    padding: 1.2rem 1.3rem;
+    border-right: 1px solid rgba(26,18,8,0.12);
+    border-bottom: 1px solid rgba(26,18,8,0.12);
+    position: relative;
+    transition: background 0.15s;
+  }
+  .worker-card:hover { background: rgba(244,162,97,0.07); }
+
+  .worker-card:hover .wc-actions { opacity: 1; }
+
+  .wc-actions {
+    position: absolute;
+    top: 0.6rem;
+    right: 0.6rem;
+    opacity: 0;
+    transition: opacity 0.2s;
+    display: flex;
+    gap: 0.3rem;
+  }
+
+  .wc-btn {
+    background: var(--ink);
+    border: none;
+    color: var(--bg);
+    width: 24px; height: 24px;
+    border-radius: 3px;
+    cursor: pointer;
+    font-size: 0.7rem;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.15s;
+  }
+  .wc-btn:hover { background: var(--stamp); }
+
+  .wc-emoji-name {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.6rem;
+    padding-right: 3rem;
+  }
+
+  .wc-emoji {
+    font-size: 1.4rem;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+
+  .wc-name {
+    font-family: 'Outfit', sans-serif;
+    font-weight: 900;
+    font-size: 1.1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    min-width: 120px;
+  }
+  .wc-name:empty::before {
+    content: 'Escribir nombre...';
+    color: var(--muted);
+    font-weight: 400;
+    font-style: italic;
+    font-size: 0.85rem;
+    text-transform: none;
+    letter-spacing: 0;
+    border-bottom: 2px dashed var(--muted);
+    padding-bottom: 1px;
+  }
+  .wc-name:focus::before { display: none; }
+
+  .wc-time {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-bottom: 0.7rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .wc-time::before {
+    content: '';
+    display: inline-block;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .wc-task {
+    font-size: 0.82rem;
+    color: #4a3a2a;
+    line-height: 1.55;
+    border-top: 1px dashed rgba(26,18,8,0.15);
+    padding-top: 0.6rem;
+  }
+
+  /* OBJECTIVE */
+  .objective {
+    margin: 0;
+    padding: 1rem 1.5rem;
+    background: var(--ink);
+    color: var(--bg);
+    font-size: 0.83rem;
+    line-height: 1.6;
+    border-top: 2px solid var(--ink);
+    position: relative;
+  }
+
+  .obj-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.3rem;
+    display: block;
+  }
+
+  /* editable */
+  [contenteditable="true"] {
+    outline: none;
+    cursor: text;
+    border-radius: 2px;
+    transition: background 0.15s, outline 0.15s;
+  }
+  [contenteditable="true"]:hover { background: rgba(244,162,97,0.18); }
+  [contenteditable="true"]:focus {
+    background: rgba(244,162,97,0.25);
+    outline: 2px solid var(--accent);
+  }
+
+  /* MODAL */
+  .overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(26,18,8,0.75);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    backdrop-filter: blur(2px);
+  }
+  .overlay.open { display: flex; }
+
+  .modal {
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    box-shadow: 8px 8px 0 var(--ink);
+    border-radius: 2px;
+    padding: 2rem;
+    width: 100%;
+    max-width: 480px;
+    animation: slideIn 0.25s ease;
+  }
+
+  .modal h2 {
+    font-family: 'Outfit', sans-serif;
+    font-weight: 900;
+    font-size: 1.4rem;
+    text-transform: uppercase;
+    margin-bottom: 1.3rem;
+    letter-spacing: 0.5px;
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 0.7rem;
+  }
+
+  .field { margin-bottom: 0.9rem; }
+  .field label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    display: block;
+    margin-bottom: 0.3rem;
+  }
+  .field input, .field textarea, .field select {
+    width: 100%;
+    background: var(--bg);
+    border: 1.5px solid var(--ink);
+    color: var(--ink);
+    padding: 0.55rem 0.8rem;
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.88rem;
+    border-radius: 2px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .field input:focus, .field textarea:focus, .field select:focus { border-color: var(--stamp); }
+  .field textarea { min-height: 80px; resize: vertical; }
+  .field-row { display: flex; gap: 0.7rem; }
+  .field-row .field { flex: 1; }
+
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.7rem;
+    margin-top: 1.3rem;
+    border-top: 1.5px solid rgba(26,18,8,0.15);
+    padding-top: 1rem;
+  }
+
+  .mbtn {
+    font-family: 'Outfit', sans-serif;
+    font-weight: 600;
+    font-size: 0.85rem;
+    padding: 0.6rem 1.4rem;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.15s;
+    letter-spacing: 0.5px;
+    border: 2px solid var(--ink);
+  }
+  .mbtn.ghost { background: transparent; color: var(--ink); }
+  .mbtn.ghost:hover { background: var(--bg); }
+  .mbtn.solid { background: var(--ink); color: var(--bg); }
+  .mbtn.solid:hover { background: var(--stamp); border-color: var(--stamp); }
+
+  /* SECTION color variants */
+  .color-mod1 { background: var(--mod1); }
+  .color-logistics { background: var(--logistics); }
+  .color-mod2 { background: var(--mod2); }
+  .color-night { background: var(--night); }
+
+  .badge-mod1 { color: var(--mod1); }
+  .badge-logistics { color: var(--logistics); }
+  .badge-mod2 { color: var(--mod2); }
+  .badge-night { color: var(--night); }
+
+  .add-worker-row {
+    padding: 0.7rem 1.2rem;
+    border-top: 1px dashed rgba(26,18,8,0.2);
+  }
+
+  .add-w-btn {
+    background: transparent;
+    border: 1.5px dashed var(--muted);
+    color: var(--muted);
+    width: 100%;
+    padding: 0.55rem;
+    border-radius: 3px;
+    cursor: pointer;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 1px;
+    transition: all 0.2s;
+  }
+  .add-w-btn:hover { border-color: var(--stamp); color: var(--stamp); }
+
+  @media (max-width: 600px) {
+    .hero h1 { letter-spacing: -2px; }
+    .main, .hero { padding-left: 1rem; padding-right: 1rem; }
+    .topbar { padding: 0 1rem; }
+    .topbar-title { font-size: 0.65rem; }
+  }
+
+  @media print {
+    .topbar, .wc-actions, .add-worker-row, .section-actions, .edit-pill { display: none !important; }
+    body { background: white; }
+    .section { box-shadow: none; border: 1.5px solid #ccc; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-title">📋 Horario General — Edit Mode</div>
+  <div class="topbar-actions">
+    <button class="tbtn" onclick="window.print()">🖨 Imprimir</button>
+    <button class="tbtn" onclick="exportData()">💾 Exportar</button>
+    <button class="tbtn hi" onclick="openModal()">＋ Agregar</button>
+  </div>
+</div>
+
+<div class="hero">
+  <div class="hero-label">Sistema de turnos</div>
+  <h1>Horario<br><span>General</span></h1>
+  <div class="hero-sub">
+    <span class="edit-pill">✎ EDITABLE</span>
+    Haz clic en cualquier texto para modificarlo · Hover sobre tarjetas para eliminar
+  </div>
+</div>
+
+<div class="main" id="main"></div>
+
+<!-- Modal agregar trabajador -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <h2>＋ Nuevo Trabajador</h2>
+    <div class="field-row">
+      <div class="field">
+        <label>Emoji</label>
+        <input id="f-emoji" value="👨" maxlength="4">
+      </div>
+      <div class="field" style="flex:3">
+        <label>Nombre</label>
+        <input id="f-name" placeholder="Ej. Carlos">
+      </div>
+    </div>
+    <div class="field">
+      <label>Horario</label>
+      <input id="f-time" placeholder="Ej. 7:00 am – 5:00 pm">
+    </div>
+    <div class="field">
+      <label>Tarea / Responsabilidades</label>
+      <textarea id="f-task" placeholder="Describe las responsabilidades..."></textarea>
+    </div>
+    <div class="field">
+      <label>Sección</label>
+      <select id="f-section">
+        <option value="0">🔴 Módulo 1 – Clasificación Dama</option>
+        <option value="1">🟢 Logística</option>
+        <option value="2">🟠 Módulo 2 – Nuevo Stock</option>
+        <option value="3">🔵 Turno Nocturno</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="mbtn ghost" onclick="closeModal()">Cancelar</button>
+      <button class="mbtn solid" onclick="addWorker()">Agregar Trabajador</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const COLORS = ['mod1','logistics','mod2','night'];
+const COLOR_LABELS = ['🌅 Mañana','🚚 Despacho','📦 Stock','🌙 Nocturno'];
+
+const state = {
+  sections: [
+    {
+      title: 'MÓDULO 1 — Clasificación por Calidad',
+      subtitle: 'Dama',
+      color: 'mod1',
+      objective: '🎯 Objetivo: Cerrar pendientes y mantener flujo limpio para no generar cuellos de botella.',
+      workers: [
+        { emoji:'👩', name:'', time:'6:00 am – 4:00 pm', task:'Terminar de clasificar ropa de dama por calidad en Módulo 1.' },
+        { emoji:'👩', name:'', time:'6:00 am – 4:00 pm', task:'Terminar de clasificar ropa de dama por calidad en Módulo 1.' },
+        { emoji:'👨', name:'', time:'7:00 am – 5:00 pm', task:'Clasificar por calidad para vaciar todo lo pendiente y dejar el módulo sin acumulación.' },
+      ]
+    },
+    {
+      title: 'LOGÍSTICA',
+      subtitle: 'Despachos',
+      color: 'logistics',
+      objective: '⚠️ Clave: Cero errores y cero atrasos en despachos.',
+      workers: [
+        { emoji:'👨', name:'', time:'7:00 am – 5:00 pm', task:'Despacho de producto pendiente. Despacho de unidades vendidas. Seguimiento constante a lo pendiente por salir. Comunicación directa y constante con Karla y Katherine (Ventas).' },
+      ]
+    },
+    {
+      title: 'MÓDULO 2 — Clasificación por Artículo',
+      subtitle: 'Nuevo Stock',
+      color: 'mod2',
+      objective: '🚨 Objetivo: Agilizar el proceso y aprovechar cada minuto. PRIORIDAD: vaciar todas las cajas para 1) Liberar espacio 2) Cambiar de línea 3) Mover prendas del otro lado.',
+      workers: [
+        { emoji:'👨', name:'', time:'7:00 am – 5:00 pm', task:'Clasificar por artículo para nuevo stock.' },
+        { emoji:'👨', name:'', time:'11:00 am – 9:00 pm', task:'Clasificar por artículo para nuevo stock.' },
+        { emoji:'👨', name:'', time:'11:00 am – 9:00 pm', task:'Clasificar por artículo para nuevo stock.' },
+      ]
+    },
+    {
+      title: 'TURNO NOCTURNO',
+      subtitle: 'Noche',
+      color: 'night',
+      objective: '',
+      workers: [
+        { emoji:'👨', name:'', time:'9:00 pm – 6:00 am', task:'Clasificar por artículo para nuevo stock.' },
+        { emoji:'👨', name:'', time:'7:00 pm – 6:00 am', task:'Clasificar por artículo para nuevo stock.' },
+      ]
+    }
+  ]
+};
+
+function ce(text, onInput) {
+  return `contenteditable="true" oninput="${onInput}" spellcheck="false"`;
+}
+
+function render() {
+  const main = document.getElementById('main');
+  main.innerHTML = '';
+
+  state.sections.forEach((sec, si) => {
+    const div = document.createElement('div');
+    div.className = 'section';
+    div.style.animationDelay = `${si * 0.07}s`;
+
+    const workersHTML = sec.workers.map((w, wi) => `
+      <div class="worker-card">
+        <div class="wc-actions">
+          <button class="wc-btn" onclick="removeWorker(${si},${wi})" title="Eliminar">✕</button>
+        </div>
+        <div class="wc-emoji-name">
+          <div class="wc-emoji" ${ce(w.emoji, `state.sections[${si}].workers[${wi}].emoji=this.textContent`)}>${w.emoji}</div>
+          <div class="wc-name" ${ce(w.name, `state.sections[${si}].workers[${wi}].name=this.textContent`)}>${w.name}</div>
+        </div>
+        <div class="wc-time" ${ce(w.time, `state.sections[${si}].workers[${wi}].time=this.textContent`)}>${w.time}</div>
+        <div class="wc-task" ${ce(w.task, `state.sections[${si}].workers[${wi}].task=this.textContent`)}>${w.task}</div>
+      </div>
+    `).join('');
+
+    div.innerHTML = `
+      <div class="section-head">
+        <div class="section-color-bar color-${sec.color}"></div>
+        <div class="section-head-inner">
+          <div class="section-name" ${ce(sec.title, `state.sections[${si}].title=this.textContent`)}>${sec.title}</div>
+          <div class="section-badge badge-${sec.color}" ${ce(COLOR_LABELS[si], '')}>${COLOR_LABELS[si]}</div>
+        </div>
+      </div>
+      <div class="workers">${workersHTML}</div>
+      <div class="add-worker-row">
+        <button class="add-w-btn" onclick="openModalForSection(${si})">+ AGREGAR TRABAJADOR A ESTA SECCIÓN</button>
+      </div>
+      ${sec.objective ? `
+        <div class="objective">
+          <span class="obj-label">Objetivo de sección</span>
+          <span ${ce(sec.objective, `state.sections[${si}].objective=this.textContent`)}>${sec.objective}</span>
+        </div>
+      ` : ''}
+    `;
+
+    main.appendChild(div);
+  });
+}
+
+function removeWorker(si, wi) {
+  if (!confirm(`¿Eliminar a ${state.sections[si].workers[wi].name}?`)) return;
+  state.sections[si].workers.splice(wi, 1);
+  render();
+}
+
+function openModal() {
+  document.getElementById('overlay').classList.add('open');
+}
+function openModalForSection(si) {
+  document.getElementById('f-section').value = si;
+  openModal();
+}
+function closeModal() {
+  document.getElementById('overlay').classList.remove('open');
+}
+
+function addWorker() {
+  const name = document.getElementById('f-name').value.trim();
+  if (!name) { alert('El nombre es requerido.'); return; }
+  const si = parseInt(document.getElementById('f-section').value);
+  state.sections[si].workers.push({
+    emoji: document.getElementById('f-emoji').value.trim() || '👤',
+    name,
+    time: document.getElementById('f-time').value.trim() || 'Por definir',
+    task: document.getElementById('f-task').value.trim() || 'Sin asignar.'
+  });
+  ['f-name','f-time','f-task'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('f-emoji').value = '👨';
+  closeModal();
+  render();
+}
+
+function exportData() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+
+  let y = 15;
+
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(18);
+  doc.text("Horario General", 14, y);
+  y += 10;
+
+  doc.setFontSize(11);
+  doc.setFont("helvetica", "normal");
+
+  state.sections.forEach((sec) => {
+    y += 5;
+    doc.setFont("helvetica", "bold");
+    doc.text(sec.title, 14, y);
+    y += 6;
+
+    doc.setFont("helvetica", "normal");
+
+    sec.workers.forEach((w) => {
+      const text = `${w.emoji} ${w.name || "Sin nombre"} | ${w.time}`;
+      doc.text(text, 18, y);
+      y += 5;
+
+      const splitTask = doc.splitTextToSize(w.task, 170);
+      doc.text(splitTask, 22, y);
+      y += splitTask.length * 5 + 3;
+
+      if (y > 270) {
+        doc.addPage();
+        y = 15;
+      }
+    });
+
+    if (sec.objective) {
+      doc.setFont("helvetica", "italic");
+      const splitObj = doc.splitTextToSize(sec.objective, 170);
+      doc.text(splitObj, 18, y);
+      y += splitObj.length * 5 + 5;
+      doc.setFont("helvetica", "normal");
+    }
+  });
+
+  doc.save(`horario-${new Date().toISOString().slice(0,10)}.pdf`);
+}
+// Close overlay on backdrop click
+document.getElementById('overlay').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+render();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</body>
+</html>
